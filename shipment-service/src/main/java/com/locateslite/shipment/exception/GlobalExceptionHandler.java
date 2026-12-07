@@ -1,4 +1,3 @@
-
 package com.locateslite.shipment.exception;
 
 import org.springframework.http.HttpStatus;
@@ -27,6 +26,23 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
+                .body(response);
+    }
+
+    // NEW: Handle invalid shipment status transitions
+    @ExceptionHandler(InvalidShipmentStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidShipmentStatus(
+            InvalidShipmentStatusException ex) {
+
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", 409);
+        response.put("error", "Conflict");
+        response.put("message", ex.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
                 .body(response);
     }
 

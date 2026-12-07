@@ -6,6 +6,7 @@ import com.locateslite.shipment.dto.UpdateShipmentStatusRequest;
 import com.locateslite.shipment.entity.Shipment;
 import com.locateslite.shipment.enums.ShipmentStatus;
 import com.locateslite.shipment.exception.ShipmentNotFoundException;
+import com.locateslite.shipment.exception.InvalidShipmentStatusException;
 import com.locateslite.shipment.repository.ShipmentRepository;
 
 import org.springframework.stereotype.Service;
@@ -71,7 +72,18 @@ public class ShipmentService {
                 .orElseThrow(() -> new ShipmentNotFoundException(
                         "Shipment not found: " + trackingNumber));
 
-        shipment.setStatus(request.status());
+        // NEW: Get current and requested shipment status
+        ShipmentStatus currentStatus = shipment.getStatus();
+        ShipmentStatus nextStatus = request.status();
+
+        // NEW: Validate shipment status transition
+        if (!currentStatus.canTransitionTo(nextStatus)) {
+            throw new InvalidShipmentStatusException(
+                    "Invalid status transition from "
+                            + currentStatus + " to " + nextStatus);
+        }
+
+        shipment.setStatus(nextStatus);
 
         Shipment updatedShipment =
                 shipmentRepository.saveAndFlush(shipment);
