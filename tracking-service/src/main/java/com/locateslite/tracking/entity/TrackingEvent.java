@@ -1,3 +1,4 @@
+
 package com.locateslite.tracking.entity;
 
 import com.locateslite.tracking.enums.ShipmentStatus;
@@ -20,6 +21,9 @@ public class TrackingEvent {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "event_id", unique = true, length = 50)
+    private String eventId;
 
     @Column(name = "tracking_number",
             nullable = false, length = 50)
@@ -57,6 +61,14 @@ public class TrackingEvent {
 
     public Long getId() {
         return id;
+    }
+
+    public String getEventId() {
+        return eventId;
+    }
+
+    public void setEventId(String eventId) {
+        this.eventId = eventId;
     }
 
     public String getTrackingNumber() {

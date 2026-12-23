@@ -103,6 +103,12 @@
             <scope>test</scope>
         </dependency>
 
+		<!-- Apache Kafka Integration -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-kafka</artifactId>
+</dependency>
+
     </dependencies>
 
     <!-- Maven Build Configuration -->

@@ -10,6 +10,8 @@ import java.util.Optional;
 public interface TrackingEventRepository
         extends JpaRepository<TrackingEvent, Long> {
 
+    boolean existsByEventId(String eventId);
+
     List<TrackingEvent>
         findByTrackingNumberOrderByEventTimeAscIdAsc(
             String trackingNumber

@@ -2,6 +2,7 @@ package com.locateslite.shipment.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -29,7 +30,6 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
-    // NEW: Handle invalid shipment status transitions
     @ExceptionHandler(InvalidShipmentStatusException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidShipmentStatus(
             InvalidShipmentStatusException ex) {
@@ -61,6 +61,24 @@ public class GlobalExceptionHandler {
         response.put("status", 400);
         response.put("error", "Validation Failed");
         response.put("messages", errors);
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(response);
+    }
+
+    // Handle missing or malformed JSON request body
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidRequestBody(
+            HttpMessageNotReadableException ex) {
+
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", 400);
+        response.put("error", "Bad Request");
+        response.put("message",
+                "Request body is missing or contains invalid JSON or values.");
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)

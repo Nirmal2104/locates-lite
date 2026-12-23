@@ -1,0 +1,577 @@
+{
+  "info": {
+    "_postman_id": "d8a8ed34-da08-4475-918f-fdc55e847fd8",
+    "name": "Locates Lite - Tracking Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60715821",
+    "_collection_link": "https://go.postman.co/collection/60715821-d8a8ed34-da08-4475-918f-fdc55e847fd8?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Create Tracking Events",
+      "item": [
+        {
+          "name": "Create Event - CREATED",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"trackingNumber\": \"LOC-TEST-001\",\r\n    \"status\": \"CREATED\",\r\n    \"location\": \"Pune\",\r\n    \"description\": \"Shipment created successfully\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/events",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Event - PICKED_UP",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"trackingNumber\": \"LOC-TEST-001\",\r\n    \"status\": \"PICKED_UP\",\r\n    \"location\": \"Pune\",\r\n    \"description\": \"Package collected from sender\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/events",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Event - IN_TRANSIT",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"trackingNumber\": \"LOC-TEST-001\",\r\n    \"status\": \"IN_TRANSIT\",\r\n    \"location\": \"Lonavala\",\r\n    \"description\": \"Shipment is on the way to Mumbai\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/events",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Event - OUT_FOR_DELIVERY",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"trackingNumber\": \"LOC-TEST-001\",\r\n    \"status\": \"OUT_FOR_DELIVERY\",\r\n    \"location\": \"Mumbai\",\r\n    \"description\": \"Shipment is out for delivery\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/events",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Event - DELIVERED",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"trackingNumber\": \"LOC-TEST-001\",\r\n    \"status\": \"DELIVERED\",\r\n    \"location\": \"Mumbai\",\r\n    \"description\": \"Shipment delivered successfully\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/events",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "events"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tracking Queries",
+      "item": [
+        {
+          "name": "Get Tracking History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/LOC-TEST-001/history",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "LOC-TEST-001",
+                "history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Latest Tracking Event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/LOC-TEST-001/latest",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "LOC-TEST-001",
+                "latest"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Exception and Validation Tests",
+      "item": [
+        {
+          "name": "Tracking Not Found - 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/LOC-NOT-FOUND/latest",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "LOC-NOT-FOUND",
+                "latest"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validation Test - 400",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"trackingNumber\": \"\",\r\n    \"location\": \"Pune\",\r\n    \"description\": \"Validation testing\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/events",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing Request Body - 400",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/shipments/LOC-4508D9AF1D44/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "v1",
+                "shipments",
+                "LOC-4508D9AF1D44",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Kafka Integration Tests",
+      "item": [
+        {
+          "name": "01 - Create Shipment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"senderName\": \"Jay Katre\",\r\n    \"receiverName\": \"Rahul Sharma\",\r\n    \"origin\": \"Pune\",\r\n    \"destination\": \"Mumbai\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/shipments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "v1",
+                "shipments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Update to PICKED_UP",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"PICKED_UP\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/shipments/LOC-4508D9AF1D44/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "v1",
+                "shipments",
+                "LOC-4508D9AF1D44",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Update to IN_TRANSIT",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"IN_TRANSIT\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/shipments/LOC-4508D9AF1D44/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "v1",
+                "shipments",
+                "LOC-4508D9AF1D44",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Update to OUT_FOR_DELIVERY",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"OUT_FOR_DELIVERY\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/shipments/LOC-4508D9AF1D44/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "v1",
+                "shipments",
+                "LOC-4508D9AF1D44",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Update to DELIVERED",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"DELIVERED\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/shipments/LOC-4508D9AF1D44/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "v1",
+                "shipments",
+                "LOC-4508D9AF1D44",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Verify Tracking History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/LOC-4508D9AF1D44/history",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "LOC-4508D9AF1D44",
+                "history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Verify Latest Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/LOC-4508D9AF1D44/latest",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "LOC-4508D9AF1D44",
+                "latest"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Invalid Status Transition",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"IN_TRANSIT\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/shipments/LOC-4508D9AF1D44/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "v1",
+                "shipments",
+                "LOC-4508D9AF1D44",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Verify No Extra Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/api/v1/tracking/LOC-4508D9AF1D44/history",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "tracking",
+                "LOC-4508D9AF1D44",
+                "history"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
