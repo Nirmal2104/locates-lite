@@ -21,3 +21,8 @@ target/
 # OS files
 .DS_Store
 Thumbs.db
+
+__pycache__/
+*.pyc
+
+.attach_pid*

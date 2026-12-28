@@ -135,7 +135,12 @@ public class ShipmentService {
 
                     @Override
                     public void afterCommit() {
-                        shipmentEventProducer.publishEvent(event);
+                        try {
+                            shipmentEventProducer.publishEvent(event);
+                        } catch (RuntimeException ex) {
+                            org.slf4j.LoggerFactory.getLogger(ShipmentService.class)
+                                    .error("Shipment committed but Kafka publish failed: {}", event.eventId(), ex);
+                        }
                     }
                 }
         );

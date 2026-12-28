@@ -1,6 +1,7 @@
 
 package com.locateslite.tracking.service;
 
+import com.locateslite.tracking.cache.TrackingCache;
 import com.locateslite.tracking.dto.CreateTrackingEventRequest;
 import com.locateslite.tracking.dto.TrackingEventResponse;
 import com.locateslite.tracking.entity.TrackingEvent;
@@ -26,10 +27,12 @@ public class TrackingEventService {
             LoggerFactory.getLogger(TrackingEventService.class);
 
     private final TrackingEventRepository trackingEventRepository;
+    private final TrackingCache cache;
 
     public TrackingEventService(
-            TrackingEventRepository trackingEventRepository) {
+            TrackingEventRepository trackingEventRepository, TrackingCache cache) {
         this.trackingEventRepository = trackingEventRepository;
+        this.cache = cache;
     }
 
     public TrackingEventResponse createTrackingEvent(
@@ -46,6 +49,7 @@ public class TrackingEventService {
         TrackingEvent savedEvent =
                 trackingEventRepository.save(event);
 
+        cache.invalidateAfterCommit(savedEvent.getTrackingNumber());
         return mapToResponse(savedEvent);
     }
 
@@ -85,6 +89,7 @@ public class TrackingEventService {
         }
 
         trackingEventRepository.saveAndFlush(event);
+        cache.invalidateAfterCommit(event.getTrackingNumber());
 
         log.info("Tracking event processed: {} | Status: {}",
                 shipmentEvent.trackingNumber(),
@@ -94,7 +99,10 @@ public class TrackingEventService {
     @Transactional(readOnly = true)
     public List<TrackingEventResponse> getTrackingHistory(
             String trackingNumber) {
+        return cache.history(trackingNumber, () -> loadHistory(trackingNumber));
+    }
 
+    private List<TrackingEventResponse> loadHistory(String trackingNumber) {
         List<TrackingEvent> events = trackingEventRepository
                 .findByTrackingNumberOrderByEventTimeAscIdAsc(
                         trackingNumber);
@@ -112,7 +120,10 @@ public class TrackingEventService {
     @Transactional(readOnly = true)
     public TrackingEventResponse getLatestTrackingEvent(
             String trackingNumber) {
+        return cache.latest(trackingNumber, () -> loadLatest(trackingNumber));
+    }
 
+    private TrackingEventResponse loadLatest(String trackingNumber) {
         TrackingEvent event = trackingEventRepository
                 .findFirstByTrackingNumberOrderByEventTimeDescIdDesc(
                         trackingNumber)
@@ -138,3 +149,4 @@ public class TrackingEventService {
         );
     }
 }
+
