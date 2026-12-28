@@ -1,0 +1,256 @@
+{
+  "info": {
+    "name": "Locates Lite - Authenticated Demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "shipmentUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "trackingUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "trackingNumber",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Login as admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{shipmentUrl}}/api/v1/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"accessToken\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Create shipment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderName\": \"Rahul\",\n  \"receiverName\": \"Amit\",\n  \"origin\": \"Pune\",\n  \"destination\": \"Mumbai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"trackingNumber\", pm.response.json().trackingNumber);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Get shipment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}"
+      }
+    },
+    {
+      "name": "4. Get latest tracking event (retry if Kafka pending)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{trackingUrl}}/api/v1/tracking/{{trackingNumber}}/latest"
+      }
+    },
+    {
+      "name": "Update to PICKED_UP",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"PICKED_UP\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update to IN_TRANSIT",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_TRANSIT\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update to OUT_FOR_DELIVERY",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"OUT_FOR_DELIVERY\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update to DELIVERED",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"DELIVERED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Get tracking history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{trackingUrl}}/api/v1/tracking/{{trackingNumber}}/history"
+      }
+    },
+    {
+      "name": "Invalid transition after delivery",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"409 Conflict\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
