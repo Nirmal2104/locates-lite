@@ -56,6 +56,9 @@ jobs:
       - name: Show service status
         if: always()
         run: docker compose --profile app ps -a
+      - name: Debug application logs on integration failure
+        if: failure()
+        run: docker compose --profile app logs --tail=100 shipment-service tracking-service
       - name: Stop test stack
         if: always()
         run: docker compose --profile app down -v

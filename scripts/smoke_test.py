@@ -1,10 +1,11 @@
 """Run against the full Compose stack. Requires Python 3 (standard library only)."""
 import json
+from http.client import HTTPException
 import os
 import subprocess
 import time
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 BASE = "http://localhost:8081"
@@ -31,14 +32,15 @@ def request(method, url, body=None, token=None, expected=200):
 
 def wait_for(check, seconds=120):
     deadline = time.monotonic() + seconds
+    last_error = None
     while time.monotonic() < deadline:
         try:
             if check():
                 return
-        except (AssertionError, URLError, TimeoutError):
-            pass
+        except (AssertionError, OSError, HTTPException) as error:
+            last_error = error
         time.sleep(2)
-    raise AssertionError("Timed out waiting for service/event")
+    raise AssertionError("Timed out waiting for service/event") from last_error
 
 
 def login(username, password):
@@ -54,6 +56,7 @@ def redis_ttl(number):
 
 
 for origin in (BASE, TRACK):
+    print(f"Waiting for {origin} health", flush=True)
     wait_for(lambda: request("GET", origin + "/actuator/health")["status"] == "UP", 180)
 request("GET", BASE + "/api/v1/shipments", expected=401)
 request("POST", BASE + "/api/v1/auth/login",
