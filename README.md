@@ -199,6 +199,18 @@ Import `postman/Locates Lite - Tracking Service.postman_collection.json` for the
 manual tests (set collection variables and obtain a token first). For a fresh end-to-end flow,
 use the new `postman/Locates Lite - Authenticated Demo.postman_collection.json`.
 
+## QA and business acceptance
+
+- [Business Requirements Document (BRD)](docs/Business-Requirements.md): business rules, scope, acceptance criteria and traceability.
+- [Standard Operating Procedure (SOP)](docs/SOP.md): local startup, test execution, incident triage and safe shutdown.
+- [15 UAT scenarios](docs/testing/UAT-Test-Cases.md) ([Excel workbook](docs/testing/UAT-Test-Cases.xlsx)): positive and negative scenarios mapped to requirements.
+- [Postman acceptance collection](postman/Locates%20Lite%20-%20UAT%20Acceptance%20Suite.postman_collection.json): 35 scripted requests, automatically captures JWTs and tracking numbers.
+- [Test execution report](docs/testing/Test-Execution-Report.md) and [defect report](docs/testing/Defect-Report.md): actual evidence, known issues and limitations.
+
+Run `python scripts/run_uat.py` against the ready local Compose stack (Python 3, Node.js/npm required).
+CI executes the same collection through Newman and uploads a sanitized case-level result artifact.
+This is **simulated UAT for a portfolio project**, not formal client acceptance or a production certification.
+
 ## Repository layout
 
 ```text

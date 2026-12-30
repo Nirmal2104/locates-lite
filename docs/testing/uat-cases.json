@@ -1,0 +1,152 @@
+[
+  {
+    "id": "UAT-01",
+    "requirement": "BR-01",
+    "scenario": "Admin authentication",
+    "priority": "High",
+    "type": "Positive",
+    "precondition": "Both services UP; admin password configured",
+    "steps": "POST login with admin credentials; store token",
+    "expected": "200; JWT with 3 parts; Bearer; 1800 s expiry"
+  },
+  {
+    "id": "UAT-02",
+    "requirement": "BR-01",
+    "scenario": "Incorrect credentials",
+    "priority": "High",
+    "type": "Negative",
+    "precondition": "Services UP",
+    "steps": "POST login with known incorrect password",
+    "expected": "401; no successful login"
+  },
+  {
+    "id": "UAT-03",
+    "requirement": "BR-02",
+    "scenario": "Unauthenticated access",
+    "priority": "High",
+    "type": "Negative",
+    "precondition": "Services UP",
+    "steps": "GET shipment list and tracking history with no token",
+    "expected": "401 from each service"
+  },
+  {
+    "id": "UAT-04",
+    "requirement": "BR-02",
+    "scenario": "Malformed JWT",
+    "priority": "High",
+    "type": "Negative",
+    "precondition": "Services UP",
+    "steps": "GET shipment list with invalid bearer string",
+    "expected": "401"
+  },
+  {
+    "id": "UAT-05",
+    "requirement": "BR-02",
+    "scenario": "Viewer read-only access",
+    "priority": "High",
+    "type": "Mixed",
+    "precondition": "Viewer password configured",
+    "steps": "Login viewer; GET list; POST shipment; POST tracking event",
+    "expected": "200 login and read; both writes return 403"
+  },
+  {
+    "id": "UAT-06",
+    "requirement": "BR-03",
+    "scenario": "Validate invalid shipment input",
+    "priority": "High",
+    "type": "Negative",
+    "precondition": "Admin JWT",
+    "steps": "POST blank sender; POST malformed JSON",
+    "expected": "400 for each input"
+  },
+  {
+    "id": "UAT-07",
+    "requirement": "BR-03",
+    "scenario": "Create valid shipment",
+    "priority": "High",
+    "type": "Positive",
+    "precondition": "Admin JWT",
+    "steps": "POST valid data; save generated tracking number",
+    "expected": "201; LOC- plus 12 hex chars; CREATED; correct fields and ID"
+  },
+  {
+    "id": "UAT-08",
+    "requirement": "BR-04",
+    "scenario": "Retrieve persisted shipment",
+    "priority": "High",
+    "type": "Positive",
+    "precondition": "UAT-07 completed; viewer JWT",
+    "steps": "GET by generated number; GET shipment list",
+    "expected": "200; matching CREATED shipment in detail and list"
+  },
+  {
+    "id": "UAT-09",
+    "requirement": "BR-04, BR-07",
+    "scenario": "Unknown records",
+    "priority": "Medium",
+    "type": "Negative",
+    "precondition": "Viewer JWT",
+    "steps": "GET missing shipment and missing tracking history/latest",
+    "expected": "404 for all three requests"
+  },
+  {
+    "id": "UAT-10",
+    "requirement": "BR-05",
+    "scenario": "Reject invalid lifecycle operations",
+    "priority": "High",
+    "type": "Negative",
+    "precondition": "Shipment in CREATED; admin JWT",
+    "steps": "PATCH directly to DELIVERED; PATCH empty object; GET shipment",
+    "expected": "409 then 400; status remains CREATED"
+  },
+  {
+    "id": "UAT-11",
+    "requirement": "BR-05",
+    "scenario": "Complete delivery lifecycle",
+    "priority": "High",
+    "type": "Positive",
+    "precondition": "UAT-10; shipment in CREATED",
+    "steps": "PATCH PICKED_UP, IN_TRANSIT, OUT_FOR_DELIVERY, DELIVERED in order",
+    "expected": "200 each; matching tracking number and requested status"
+  },
+  {
+    "id": "UAT-12",
+    "requirement": "BR-05",
+    "scenario": "Delivered terminal state",
+    "priority": "High",
+    "type": "Negative",
+    "precondition": "UAT-11; shipment DELIVERED",
+    "steps": "PATCH CANCELLED; GET shipment",
+    "expected": "409; subsequent GET remains DELIVERED"
+  },
+  {
+    "id": "UAT-13",
+    "requirement": "BR-06",
+    "scenario": "Cancel before pickup",
+    "priority": "High",
+    "type": "Mixed",
+    "precondition": "Admin JWT",
+    "steps": "Create separate shipment; PATCH CANCELLED; PATCH PICKED_UP; GET cancelled shipment",
+    "expected": "201; 200 CANCELLED; 409; GET remains CANCELLED; tracking reference differs"
+  },
+  {
+    "id": "UAT-14",
+    "requirement": "BR-07, BR-08",
+    "scenario": "Kafka tracking history and latest event",
+    "priority": "High",
+    "type": "Positive",
+    "precondition": "UAT-11 complete; viewer JWT; Kafka consumer running",
+    "steps": "GET latest and history; bounded retry while events arrive; no manual event for delivery shipment",
+    "expected": "200; latest DELIVERED; exactly 5 chronological lifecycle events for the same number"
+  },
+  {
+    "id": "UAT-15",
+    "requirement": "BR-07, BR-09",
+    "scenario": "Manual tracking override",
+    "priority": "Medium",
+    "type": "Positive",
+    "precondition": "Admin and viewer JWT",
+    "steps": "Create a tracking event for isolated synthetic number; GET latest and history as viewer",
+    "expected": "201; 200 latest and history with exact test number and status"
+  }
+]
