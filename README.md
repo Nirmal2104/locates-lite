@@ -209,6 +209,8 @@ use the new `postman/Locates Lite - Authenticated Demo.postman_collection.json`.
 
 Run `python scripts/run_uat.py` against the ready local Compose stack (Python 3, Node.js/npm required).
 CI executes the same collection through Newman and uploads a sanitized case-level result artifact.
+
+**Verified acceptance result:** 15/15 scenarios passed, zero failed ([GitHub Actions evidence](https://github.com/Nirmal2104/locates-lite/actions/runs/52752970708)).
 This is **simulated UAT for a portfolio project**, not formal client acceptance or a production certification.
 
 ## Repository layout

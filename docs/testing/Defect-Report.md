@@ -27,7 +27,7 @@ These are documented design constraints, not defects discovered by this UAT run:
 
 ## New UAT suite
 
-The new suite's observed results will be linked in the execution report when CI completes. Expected negative API responses are not defects.
+The [30 December 2026 UAT run](https://github.com/Nirmal2104/locates-lite/actions/runs/52752970708) completed with 15 passed, 0 failed and 0 not run. No new defects were observed in these scenarios. Expected negative API responses are not defects; this does not prove the application is defect-free.
 
 ## Defect template for future execution
 
