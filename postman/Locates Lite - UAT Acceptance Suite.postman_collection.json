@@ -1,0 +1,1459 @@
+{
+  "info": {
+    "name": "Locates Lite - UAT Acceptance Suite",
+    "description": "15 scripted acceptance cases. Run the whole collection in sequence using local disposable data; set adminPassword and viewerPassword as private environment values. Polling requires Collection Runner or Newman (1 second request delay). Do not export credentials or tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "shipmentUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "trackingUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "viewerPassword",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "viewerToken",
+      "value": ""
+    },
+    {
+      "key": "trackingNumber",
+      "value": ""
+    },
+    {
+      "key": "cancelNumber",
+      "value": ""
+    },
+    {
+      "key": "manualNumber",
+      "value": ""
+    },
+    {
+      "key": "pollAttempts",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "UAT-01 | Login admin",
+      "request": {
+        "method": "POST",
+        "url": "{{shipmentUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "[\"adminToken\",\"viewerToken\",\"trackingNumber\",\"cancelNumber\",\"manualNumber\",\"pollAttempts\"].forEach(k => pm.collectionVariables.unset(k));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Bearer JWT issued\", () => pm.expect(typeof pm.response.json().accessToken === \"string\" && pm.response.json().accessToken.split(\".\").length === 3 && pm.response.json().tokenType === \"Bearer\" && pm.response.json().expiresIn === 1800).to.eql(true));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"adminToken\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-02 | Reject wrong password",
+      "request": {
+        "method": "POST",
+        "url": "{{shipmentUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"uat-known-invalid-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-03 | Reject anonymous shipment reads",
+      "request": {
+        "method": "GET",
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-03 | Reject anonymous tracking reads",
+      "request": {
+        "method": "GET",
+        "url": "{{trackingUrl}}/api/v1/tracking/UAT-UNKNOWN/history",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-04 | Reject malformed token",
+      "request": {
+        "method": "GET",
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "not-a-valid-jwt",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-05 | Login viewer",
+      "request": {
+        "method": "POST",
+        "url": "{{shipmentUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"viewer\",\n  \"password\": \"{{viewerPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Bearer JWT issued\", () => pm.expect(typeof pm.response.json().accessToken === \"string\" && pm.response.json().accessToken.split(\".\").length === 3 && pm.response.json().tokenType === \"Bearer\" && pm.response.json().expiresIn === 1800).to.eql(true));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"viewerToken\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-05 | Viewer can list shipments",
+      "request": {
+        "method": "GET",
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Shipment list is an array\", () => pm.expect(Array.isArray(pm.response.json())).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-05 | Viewer cannot create shipment",
+      "request": {
+        "method": "POST",
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderName\": \"UAT Sender\",\n  \"receiverName\": \"UAT Receiver\",\n  \"origin\": \"Pune\",\n  \"destination\": \"Mumbai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-05 | Viewer cannot write tracking event",
+      "request": {
+        "method": "POST",
+        "url": "{{trackingUrl}}/api/v1/tracking/events",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"trackingNumber\": \"UAT-DENIED\",\n  \"status\": \"CREATED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-06 | Reject blank sender",
+      "request": {
+        "method": "POST",
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderName\": \" \",\n  \"receiverName\": \"UAT Receiver\",\n  \"origin\": \"Pune\",\n  \"destination\": \"Mumbai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-06 | Reject malformed JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"senderName\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-07 | Create shipment",
+      "request": {
+        "method": "POST",
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderName\": \"UAT Sender\",\n  \"receiverName\": \"UAT Receiver\",\n  \"origin\": \"Pune\",\n  \"destination\": \"Mumbai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"New shipment fields and tracking reference\", () => pm.expect((/^LOC-[A-F0-9]{12}$/).test(pm.response.json().trackingNumber) && pm.response.json().status === \"CREATED\" && pm.response.json().senderName === \"UAT Sender\" && pm.response.json().receiverName === \"UAT Receiver\" && pm.response.json().origin === \"Pune\" && pm.response.json().destination === \"Mumbai\" && pm.response.json().id > 0).to.eql(true));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"trackingNumber\", pm.response.json().trackingNumber);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-08 | Get new shipment",
+      "request": {
+        "method": "GET",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Saved shipment matches reference\", () => pm.expect(pm.response.json().trackingNumber === pm.collectionVariables.get('trackingNumber') && pm.response.json().status === 'CREATED').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-08 | List contains new shipment",
+      "request": {
+        "method": "GET",
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"List contains saved shipment\", () => pm.expect(pm.response.json().some(s => s.trackingNumber === pm.collectionVariables.get('trackingNumber'))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-09 | Shipment not found",
+      "request": {
+        "method": "GET",
+        "url": "{{shipmentUrl}}/api/v1/shipments/UAT-UNKNOWN",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-09 | History not found",
+      "request": {
+        "method": "GET",
+        "url": "{{trackingUrl}}/api/v1/tracking/UAT-UNKNOWN/history",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-09 | Latest event not found",
+      "request": {
+        "method": "GET",
+        "url": "{{trackingUrl}}/api/v1/tracking/UAT-UNKNOWN/latest",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-10 | Block skipped milestones",
+      "request": {
+        "method": "PATCH",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"DELIVERED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-10 | Reject missing status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-10 | State unchanged",
+      "request": {
+        "method": "GET",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Shipment remains CREATED\", () => pm.expect(pm.response.json().status === 'CREATED').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-11 | Advance to PICKED_UP",
+      "request": {
+        "method": "PATCH",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"PICKED_UP\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Correct updated status\", () => pm.expect(pm.response.json().status === \"PICKED_UP\" && pm.response.json().trackingNumber === pm.collectionVariables.get(\"trackingNumber\")).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-11 | Advance to IN_TRANSIT",
+      "request": {
+        "method": "PATCH",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_TRANSIT\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Correct updated status\", () => pm.expect(pm.response.json().status === \"IN_TRANSIT\" && pm.response.json().trackingNumber === pm.collectionVariables.get(\"trackingNumber\")).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-11 | Advance to OUT_FOR_DELIVERY",
+      "request": {
+        "method": "PATCH",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"OUT_FOR_DELIVERY\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Correct updated status\", () => pm.expect(pm.response.json().status === \"OUT_FOR_DELIVERY\" && pm.response.json().trackingNumber === pm.collectionVariables.get(\"trackingNumber\")).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-11 | Advance to DELIVERED",
+      "request": {
+        "method": "PATCH",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"DELIVERED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Correct updated status\", () => pm.expect(pm.response.json().status === \"DELIVERED\" && pm.response.json().trackingNumber === pm.collectionVariables.get(\"trackingNumber\")).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-12 | Block cancellation after delivery",
+      "request": {
+        "method": "PATCH",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-12 | Delivered state unchanged",
+      "request": {
+        "method": "GET",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{trackingNumber}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Still delivered\", () => pm.expect(pm.response.json().status === 'DELIVERED').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-13 | Create separate cancellation shipment",
+      "request": {
+        "method": "POST",
+        "url": "{{shipmentUrl}}/api/v1/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderName\": \"UAT Sender\",\n  \"receiverName\": \"UAT Receiver\",\n  \"origin\": \"Pune\",\n  \"destination\": \"Mumbai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Distinct tracking reference\", () => pm.expect((/^LOC-[A-F0-9]{12}$/).test(pm.response.json().trackingNumber) && pm.response.json().trackingNumber !== pm.collectionVariables.get('trackingNumber') && pm.response.json().status === 'CREATED').to.eql(true));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"cancelNumber\", pm.response.json().trackingNumber);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-13 | Cancel new shipment",
+      "request": {
+        "method": "PATCH",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{cancelNumber}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Cancelled\", () => pm.expect(pm.response.json().status === 'CANCELLED').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-13 | Block pickup after cancellation",
+      "request": {
+        "method": "PATCH",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{cancelNumber}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"PICKED_UP\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-13 | Cancelled state unchanged",
+      "request": {
+        "method": "GET",
+        "url": "{{shipmentUrl}}/api/v1/shipments/{{cancelNumber}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Still cancelled\", () => pm.expect(pm.response.json().status === 'CANCELLED').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-14 | Wait for delivered tracking event",
+      "request": {
+        "method": "GET",
+        "url": "{{trackingUrl}}/api/v1/tracking/{{trackingNumber}}/latest",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const attempts = Number(pm.collectionVariables.get(\"pollAttempts\") || \"0\");",
+              "let ready = false;",
+              "if (pm.response.code === 200) { try { const data = pm.response.json(); ready = data.status === \"DELIVERED\"; } catch (_) {} }",
+              "if (!ready && (pm.response.code === 404 || pm.response.code === 200) && attempts < 29) {",
+              "  pm.collectionVariables.set(\"pollAttempts\", String(attempts + 1));",
+              "  pm.execution.setNextRequest(pm.info.requestName);",
+              "} else {",
+              "  pm.collectionVariables.unset(\"pollAttempts\");",
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Kafka latest matches delivery\", () => pm.expect(pm.response.json().status === 'DELIVERED' && pm.response.json().trackingNumber === pm.collectionVariables.get('trackingNumber')).to.eql(true));",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-14 | Verify complete chronological history",
+      "request": {
+        "method": "GET",
+        "url": "{{trackingUrl}}/api/v1/tracking/{{trackingNumber}}/history",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const attempts = Number(pm.collectionVariables.get(\"pollAttempts\") || \"0\");",
+              "let ready = false;",
+              "if (pm.response.code === 200) { try { const data = pm.response.json(); ready = Array.isArray(data) && data.length >= 5; } catch (_) {} }",
+              "if (!ready && (pm.response.code === 404 || pm.response.code === 200) && attempts < 29) {",
+              "  pm.collectionVariables.set(\"pollAttempts\", String(attempts + 1));",
+              "  pm.execution.setNextRequest(pm.info.requestName);",
+              "} else {",
+              "  pm.collectionVariables.unset(\"pollAttempts\");",
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Five ordered matching lifecycle events\", () => pm.expect(JSON.stringify(pm.response.json().map(e => e.status)) === JSON.stringify([\"CREATED\",\"PICKED_UP\",\"IN_TRANSIT\",\"OUT_FOR_DELIVERY\",\"DELIVERED\"]) && pm.response.json().every(e => e.trackingNumber === pm.collectionVariables.get(\"trackingNumber\"))).to.eql(true));",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-15 | Create isolated manual event",
+      "request": {
+        "method": "POST",
+        "url": "{{trackingUrl}}/api/v1/tracking/events",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"trackingNumber\": \"{{manualNumber}}\",\n  \"status\": \"CREATED\",\n  \"location\": \"Pune\",\n  \"description\": \"UAT manual override\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"manualNumber\", \"UAT-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Manual event stored\", () => pm.expect(pm.response.json().trackingNumber === pm.collectionVariables.get('manualNumber') && pm.response.json().status === 'CREATED').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-15 | Retrieve latest manual event",
+      "request": {
+        "method": "GET",
+        "url": "{{trackingUrl}}/api/v1/tracking/{{manualNumber}}/latest",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Manual event matches\", () => pm.expect(pm.response.json().trackingNumber === pm.collectionVariables.get('manualNumber') && pm.response.json().status === 'CREATED').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "UAT-15 | Retrieve manual history",
+      "request": {
+        "method": "GET",
+        "url": "{{trackingUrl}}/api/v1/tracking/{{manualNumber}}/history",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"One manual event\", () => pm.expect(pm.response.json().length === 1 && pm.response.json()[0].trackingNumber === pm.collectionVariables.get('manualNumber') && pm.response.json()[0].status === 'CREATED').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

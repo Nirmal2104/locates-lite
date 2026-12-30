@@ -26,3 +26,6 @@ __pycache__/
 *.pyc
 
 .attach_pid*
+
+# Generated QA results
+/test-results/
